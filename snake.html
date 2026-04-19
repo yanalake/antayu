@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AN TA YU | ARCADE SYSTEM</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        /* --- CYBERPUNK TEMA DEĞİŞKENLERİ --- */
+        :root {
+            --bg-color: #02000a;
+            --panel-bg: rgba(5, 5, 20, 0.85);
+            --text-color: #d1f8ff;
+            --border-color: #00f3ff;
+            --highlight: #ff007c;
+            --snake-color: #39ff14; /* Toksik Yeşil Yılan */
+            --food-color: #ffaa00; /* Neon Turuncu Yem */
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Press Start 2P', cursive;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* --- YILDIZLI GÖKYÜZÜ VE ŞEHİR IŞIĞI --- */
+        .stars-bg {
+            position: absolute; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: transparent url('data:image/svg+xml;utf8,<svg width="200" height="200" xmlns="http://www.w3.org/2000/svg"><circle cx="20" cy="20" r="1.5" fill="%23ffffff"/><circle cx="80" cy="120" r="2" fill="%2300f3ff"/><circle cx="150" cy="50" r="1" fill="%23ff007c"/><circle cx="180" cy="180" r="1.5" fill="%23ffffff"/></svg>') repeat;
+            z-index: 0; opacity: 0.6; animation: twinkle 4s infinite alternate;
+        }
+        @keyframes twinkle { 0% { opacity: 0.4; } 100% { opacity: 0.8; } }
+        .city-glow {
+            position: absolute; bottom: 0; left: 0; width: 100vw; height: 50vh;
+            background: linear-gradient(to top, rgba(255, 0, 124, 0.15), rgba(0, 243, 255, 0.05), transparent);
+            z-index: 1; pointer-events: none;
+        }
+        .crt-scanlines {
+            position: absolute; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.3) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 4px, 3px 100%; z-index: 999; pointer-events: none;
+        }
+
+        /* --- OYUN KONSOLU --- */
+        .arcade-container {
+            width: 90%; max-width: 600px;
+            border: 3px solid var(--border-color);
+            padding: 20px;
+            background-color: var(--panel-bg);
+            backdrop-filter: blur(4px);
+            position: relative; z-index: 10;
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.4), inset 0 0 20px rgba(0, 243, 255, 0.2);
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 20px; margin-bottom: 10px;
+            color: var(--highlight);
+            text-shadow: 0 0 10px var(--highlight), 0 0 20px var(--highlight);
+        }
+
+        .score-board {
+            display: flex; justify-content: space-between; margin-bottom: 15px; font-size: 12px;
+            color: var(--border-color); text-shadow: 0 0 5px var(--border-color);
+        }
+
+        /* OYUN ALANI */
+        canvas {
+            background-color: #000;
+            border: 2px solid var(--highlight);
+            box-shadow: 0 0 15px rgba(255, 0, 124, 0.5);
+            display: block; margin: 0 auto;
+        }
+
+        .controls-hint {
+            margin-top: 15px; font-size: 10px; color: rgba(255,255,255,0.5);
+        }
+
+        .btn-restart {
+            margin-top: 15px; background: transparent; color: var(--border-color);
+            border: 2px solid var(--border-color); font-family: inherit; font-size: 10px;
+            padding: 10px 15px; cursor: pointer; transition: all 0.3s;
+            box-shadow: 0 0 10px var(--border-color); display: none; /* Yanınca görünecek */
+        }
+        .btn-restart:hover { background: var(--border-color); color: #000; }
+    </style>
+</head>
+<body>
+
+    <div class="stars-bg"></div>
+    <div class="city-glow"></div>
+    <div class="crt-scanlines"></div>
+
+    <div class="arcade-container">
+        <div class="header">
+            <h1>> NEON_SNAKE.EXE <span style="animation: blinker 1s linear infinite;">_</span></h1>
+        </div>
+        
+        <div class="score-board">
+            <span id="score">SKOR: 0</span>
+            <span id="high-score">REKOR: 0</span>
+        </div>
+
+        <canvas id="gameCanvas" width="400" height="400"></canvas>
+
+        <p class="controls-hint">Haraket: YÖN TUŞLARI (W A S D / Ok Tuşları)</p>
+        
+        <button id="restartBtn" class="btn-restart" onclick="resetGame()">[ YENİDEN BAŞLAT ]</button>
+    </div>
+
+    <script>
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
+
+        const gridSize = 20;
+        const tileCount = canvas.width / gridSize;
+        
+        let snake = [{x: 10, y: 10}]; // Başlangıç noktası
+        let velocity = {x: 0, y: 0};
+        let food = {x: 15, y: 15};
+        
+        let score = 0;
+        let highScore = localStorage.getItem("neonSnakeHighScore") || 0;
+        document.getElementById("high-score").innerText = "REKOR: " + highScore;
+        
+        let gameOver = false;
+        let gameLoop;
+
+        // Oyun Döngüsü Hızı (1000/10 = 100ms)
+        const speed = 10; 
+
+        function drawGame() {
+            if (gameOver) return;
+            
+            clearScreen();
+            changeSnakePosition();
+            checkCollision();
+            drawFood();
+            drawSnake();
+            
+            gameLoop = setTimeout(drawGame, 1000 / speed);
+        }
+
+        function clearScreen() {
+            ctx.fillStyle = "black";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Grid Çizgileri (Opsiyonel Cyberpunk Hissi)
+            ctx.strokeStyle = "rgba(0, 243, 255, 0.1)";
+            for(let i=0; i<tileCount; i++){
+                ctx.beginPath();
+                ctx.moveTo(i*gridSize, 0); ctx.lineTo(i*gridSize, canvas.height);
+                ctx.moveTo(0, i*gridSize); ctx.lineTo(canvas.width, i*gridSize);
+                ctx.stroke();
+            }
+        }
+
+        function drawSnake() {
+            for (let i = 0; i < snake.length; i++) {
+                // Yılanın başı daha parlak olsun
+                if (i === 0) {
+                    ctx.fillStyle = "#ffffff";
+                    ctx.shadowBlur = 10;
+                    ctx.shadowColor = "#39ff14";
+                } else {
+                    ctx.fillStyle = "#39ff14"; // Toksik Yeşil (CSS değişkenine uygun)
+                    ctx.shadowBlur = 5;
+                    ctx.shadowColor = "#39ff14";
+                }
+                
+                // Biraz küçülterek bloklar arası boşluk bırakalım
+                ctx.fillRect(snake[i].x * gridSize + 1, snake[i].y * gridSize + 1, gridSize - 2, gridSize - 2);
+            }
+            ctx.shadowBlur = 0; // Diğer çizimleri etkilemesin
+        }
+
+        function changeSnakePosition() {
+            const head = { x: snake[0].x + velocity.x, y: snake[0].y + velocity.y };
+            snake.unshift(head);
+            
+            if (head.x === food.x && head.y === food.y) {
+                score += 10;
+                document.getElementById("score").innerText = "SKOR: " + score;
+                placeFood();
+            } else {
+                snake.pop(); // Yem yenmediyse kuyruktan sil
+            }
+        }
+
+        function drawFood() {
+            ctx.fillStyle = "#ffaa00"; // Neon Turuncu
+            ctx.shadowBlur = 15;
+            ctx.shadowColor = "#ffaa00";
+            ctx.fillRect(food.x * gridSize + 2, food.y * gridSize + 2, gridSize - 4, gridSize - 4);
+            ctx.shadowBlur = 0;
+        }
+
+        function placeFood() {
+            let newX, newY;
+            let isValid = false;
+            while (!isValid) {
+                newX = Math.floor(Math.random() * tileCount);
+                newY = Math.floor(Math.random() * tileCount);
+                isValid = true;
+                for (let part of snake) {
+                    if (part.x === newX && part.y === newY) {
+                        isValid = false;
+                        break;
+                    }
+                }
+            }
+            food = { x: newX, y: newY };
+        }
+
+        function checkCollision() {
+            // Duvara çarpma
+            if (snake[0].x < 0 || snake[0].x >= tileCount || snake[0].y < 0 || snake[0].y >= tileCount) {
+                endGame();
+            }
+            // Kendine çarpma (Baştan sonraki parçaları kontrol et)
+            for (let i = 1; i < snake.length; i++) {
+                if (snake[0].x === snake[i].x && snake[0].y === snake[i].y) {
+                    endGame();
+                }
+            }
+        }
+
+        function endGame() {
+            gameOver = true;
+            clearTimeout(gameLoop);
+            
+            if (score > highScore) {
+                highScore = score;
+                localStorage.setItem("neonSnakeHighScore", highScore);
+                document.getElementById("high-score").innerText = "REKOR: " + highScore;
+            }
+
+            ctx.fillStyle = "rgba(0,0,0,0.7)";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.fillStyle = "#ff007c";
+            ctx.font = "20px 'Press Start 2P'";
+            ctx.textAlign = "center";
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = "#ff007c";
+            ctx.fillText("SİSTEM ÇÖKTÜ!", canvas.width / 2, canvas.height / 2);
+            ctx.shadowBlur = 0;
+
+            document.getElementById("restartBtn").style.display = "inline-block";
+        }
+
+        function resetGame() {
+            snake = [{x: 10, y: 10}];
+            velocity = {x: 0, y: 0};
+            score = 0;
+            document.getElementById("score").innerText = "SKOR: " + score;
+            gameOver = false;
+            document.getElementById("restartBtn").style.display = "none";
+            placeFood();
+            drawGame();
+        }
+
+        // Klavye Kontrolleri
+        document.body.addEventListener("keydown", keyDown);
+
+        function keyDown(event) {
+            // Yukarı (W veya Up Arrow)
+            if ((event.keyCode == 38 || event.keyCode == 87) && velocity.y != 1) {
+                velocity = {x: 0, y: -1};
+            }
+            // Aşağı (S veya Down Arrow)
+            if ((event.keyCode == 40 || event.keyCode == 83) && velocity.y != -1) {
+                velocity = {x: 0, y: 1};
+            }
+            // Sol (A veya Left Arrow)
+            if ((event.keyCode == 37 || event.keyCode == 65) && velocity.x != 1) {
+                velocity = {x: -1, y: 0};
+            }
+            // Sağ (D veya Right Arrow)
+            if ((event.keyCode == 39 || event.keyCode == 68) && velocity.x != -1) {
+                velocity = {x: 1, y: 0};
+            }
+            
+            // Eğer oyun bittiyse ve Enter'a basıldıysa yeniden başlat
+            if (event.keyCode == 13 && gameOver) {
+                resetGame();
+            }
+        }
+
+        // Oyunu Başlat
+        drawGame();
+    </script>
+</body>
+</html>

@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AN TA YU | CYBERPUNK OS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        /* --- CYBERPUNK TEMA DEĞİŞKENLERİ --- */
+        :root {
+            --bg-color: #02000a; 
+            --panel-bg: rgba(5, 5, 20, 0.85); 
+            --text-color: #d1f8ff; 
+            --border-color: #00f3ff; 
+            --highlight: #ff007c; 
+            --alert-color: #ff0055; 
+            --zeynep-color: #ffea00; 
+            --kerem-color: #39ff14; 
+            --food-color: #ffaa00; 
+            --voyager-color: #00f3ff;
+            --ref-color: #bc13fe; 
+            --music-color: #ffaa00; /* Müzik Butonu Rengi */
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Press Start 2P', cursive;
+            font-size: 11px;
+            line-height: 1.8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* --- YILDIZLI GÖKYÜZÜ VE ŞEHİR IŞIĞI --- */
+        .stars-bg {
+            position: absolute; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: transparent url('data:image/svg+xml;utf8,<svg width="200" height="200" xmlns="http://www.w3.org/2000/svg"><circle cx="20" cy="20" r="1.5" fill="%23ffffff"/><circle cx="80" cy="120" r="2" fill="%2300f3ff"/><circle cx="150" cy="50" r="1" fill="%23ff007c"/><circle cx="180" cy="180" r="1.5" fill="%23ffffff"/></svg>') repeat;
+            z-index: 0; opacity: 0.6;
+            animation: twinkle 4s infinite alternate;
+        }
+        @keyframes twinkle { 0% { opacity: 0.4; } 100% { opacity: 0.8; } }
+
+        .city-glow {
+            position: absolute; bottom: 0; left: 0; width: 100vw; height: 50vh;
+            background: linear-gradient(to top, rgba(255, 0, 124, 0.15), rgba(0, 243, 255, 0.05), transparent);
+            z-index: 1; pointer-events: none;
+        }
+
+        /* --- CRT EKRAN EFEKTİ --- */
+        .crt-scanlines {
+            position: absolute; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.3) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 4px, 3px 100%;
+            z-index: 999; pointer-events: none;
+        }
+
+        /* --- ANA ARAYÜZ (CYBERPUNK STİLİ) --- */
+        .console-container {
+            width: 95%; max-width: 950px; height: 90vh;
+            border: 3px solid var(--border-color);
+            padding: 15px; display: flex; flex-direction: column;
+            background-color: var(--panel-bg);
+            backdrop-filter: blur(4px);
+            position: relative; z-index: 10;
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.3), inset 0 0 15px rgba(0, 243, 255, 0.2);
+            border-radius: 4px;
+        }
+
+        .header {
+            text-align: center; border-bottom: 3px dashed var(--highlight);
+            padding-bottom: 10px; margin-bottom: 10px;
+        }
+        .header h1 { 
+            font-size: 18px; margin-bottom: 15px; 
+            color: var(--text-color);
+            text-shadow: 0 0 10px var(--border-color), 0 0 20px var(--border-color);
+        }
+        
+        .nav-menu { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+        .nav-btn {
+            background: rgba(0,0,0,0.5); color: var(--text-color);
+            border: 2px solid var(--border-color); font-family: inherit; font-size: 10px;
+            padding: 8px 12px; cursor: pointer; transition: all 0.3s ease;
+            box-shadow: 0 0 5px var(--border-color);
+        }
+        .nav-btn:hover, .nav-btn.active { 
+            background: var(--border-color); color: #000; 
+            box-shadow: 0 0 15px var(--border-color), inset 0 0 10px #000;
+        }
+        
+        .nav-btn.btn-about { border-color: var(--alert-color); box-shadow: 0 0 5px var(--alert-color); }
+        .nav-btn.btn-about:hover, .nav-btn.btn-about.active { background: var(--alert-color); box-shadow: 0 0 15px var(--alert-color); }
+        
+        .nav-btn.btn-blog { border-color: var(--zeynep-color); box-shadow: 0 0 5px var(--zeynep-color); }
+        .nav-btn.btn-blog:hover, .nav-btn.btn-blog.active { background: var(--zeynep-color); box-shadow: 0 0 15px var(--zeynep-color); }
+        
+        .nav-btn.btn-info { border-color: var(--voyager-color); box-shadow: 0 0 5px var(--voyager-color); }
+        .nav-btn.btn-info:hover, .nav-btn.btn-info.active { background: var(--voyager-color); box-shadow: 0 0 15px var(--voyager-color); }
+
+        .nav-btn.btn-ref { border-color: var(--ref-color); color: var(--ref-color); box-shadow: 0 0 5px var(--ref-color); }
+        .nav-btn.btn-ref:hover, .nav-btn.btn-ref.active { background: var(--ref-color); color: #fff; box-shadow: 0 0 15px var(--ref-color); }
+
+        /* Müzik Butonu Stili */
+        .nav-btn.btn-music { border-color: var(--music-color); color: var(--music-color); box-shadow: 0 0 5px var(--music-color); }
+        .nav-btn.btn-music:hover, .nav-btn.btn-music.active { background: var(--music-color); color: #000; box-shadow: 0 0 15px var(--music-color); }
+
+        .screen-content {
+            flex-grow: 1; overflow-y: auto; padding: 10px; display: none;
+        }
+        .screen-content.active { display: block; }
+        .screen-content::-webkit-scrollbar { width: 8px; }
+        .screen-content::-webkit-scrollbar-track { background: rgba(0,0,0,0.5); border-left: 1px solid var(--border-color); }
+        .screen-content::-webkit-scrollbar-thumb { background: var(--highlight); box-shadow: 0 0 5px var(--highlight); }
+
+        .action-list { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        @media (max-width: 600px) { .action-list { grid-template-columns: 1fr; } }
+        
+        .action-btn {
+            width: 100%; text-align: left; background: rgba(0,0,0,0.6);
+            color: var(--text-color); border: 2px solid var(--highlight);
+            padding: 12px; font-family: inherit; font-size: 10px; cursor: pointer; text-decoration: none; display: block;
+            transition: all 0.2s; box-shadow: 0 0 8px rgba(255, 0, 124, 0.4);
+        }
+        .action-btn:hover { background: var(--highlight); color: #fff; box-shadow: 0 0 15px var(--highlight); }
+
+        /* --- FOOTER --- */
+        .footer {
+            border-top: 3px dashed var(--highlight);
+            padding-top: 10px; margin-top: 10px;
+            text-align: center; font-size: 9px; opacity: 0.9;
+            display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+            text-shadow: 0 0 5px var(--text-color);
+        }
+
+        /* --- POP-UP SİSTEMİ (NEON) --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(2, 0, 10, 0.9); backdrop-filter: blur(5px);
+            display: none; justify-content: center; align-items: center; z-index: 1000;
+        }
+        .modal-box {
+            background: var(--panel-bg); border: 3px solid var(--highlight);
+            padding: 20px; width: 90%; max-width: 550px;
+            box-shadow: 0 0 30px rgba(255, 0, 124, 0.5), inset 0 0 20px rgba(255, 0, 124, 0.2);
+            position: relative; max-height: 80vh; overflow-y: auto; border-radius: 5px;
+        }
+        .modal-close {
+            position: absolute; top: -15px; right: -15px;
+            background: var(--bg-color); color: var(--alert-color);
+            border: 2px solid var(--alert-color); padding: 8px; cursor: pointer; font-family: inherit; font-size: 14px;
+            box-shadow: 0 0 10px var(--alert-color); transition: all 0.2s;
+        }
+        .modal-close:hover { background: var(--alert-color); color: white; box-shadow: 0 0 20px var(--alert-color); }
+
+        /* --- ASCII ART & DİĞER --- */
+        .ascii-art {
+            font-family: monospace; white-space: pre; color: var(--text-color);
+            text-align: center; margin-bottom: 15px; line-height: 1.1; font-size: 12px;
+            text-shadow: 0 0 8px currentColor; 
+        }
+        .blink { animation: blinker 1s linear infinite; }
+        @keyframes blinker { 50% { opacity: 0; } }
+
+        .team-card { border: 2px solid var(--border-color); padding: 20px; margin-top: 20px; background: rgba(0, 243, 255, 0.05); box-shadow: inset 0 0 10px rgba(0, 243, 255, 0.1);}
+        .blog-post { border: 2px solid var(--zeynep-color); padding: 20px; margin-bottom: 20px; background: rgba(255, 234, 0, 0.05); box-shadow: inset 0 0 10px rgba(255, 234, 0, 0.1);}
+
+        /* --- DİJİTAL SAAT & İLGİNÇ BİLGİLER --- */
+        .clock-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px; margin-top: 20px; margin-bottom: 30px;
+        }
+        .clock-box {
+            border: 1px solid var(--border-color); padding: 15px;
+            text-align: center; background: rgba(0, 255, 204, 0.05);
+            box-shadow: 0 0 10px rgba(0, 243, 255, 0.2);
+        }
+        .clock-city { color: var(--kerem-color); font-size: 9px; margin-bottom: 8px; text-shadow: 0 0 5px var(--kerem-color); }
+        .clock-time { font-size: 14px; letter-spacing: 2px; text-shadow: 0 0 8px var(--text-color); }
+        
+        .voyager-panel {
+            border: 2px solid var(--voyager-color); padding: 20px; text-align: center;
+            background: rgba(0, 243, 255, 0.05); margin-bottom: 30px;
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.3), inset 0 0 10px rgba(0, 243, 255, 0.1);
+        }
+        .proverb-box {
+            border-top: 2px dashed var(--highlight); padding-top: 20px;
+            text-align: center; color: var(--highlight); font-size: 10px; line-height: 1.6;
+            text-shadow: 0 0 5px var(--highlight);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="youtube-player" style="position: absolute; top: -9999px; left: -9999px;"></div>
+
+    <div class="stars-bg"></div>
+    <div class="city-glow"></div>
+    <div class="crt-scanlines"></div>
+
+    <div class="console-container">
+        <div class="header">
+            <h1>> AN_TA_YU_OS_v1.9 <span class="blink">_</span></h1>
+            <div class="nav-menu">
+                <button class="nav-btn active" onclick="switchScreen('home', this)">[ 01_BİLGİ ]</button>
+                <button class="nav-btn" onclick="switchScreen('services', this)">[ 02_YETENEKLER ]</button>
+                <button class="nav-btn" onclick="switchScreen('inventory', this)">[ 03_ENVANTER ]</button>
+                <button class="nav-btn btn-about" onclick="switchScreen('about', this)">[ 04_BİZ_KİMİZ ]</button>
+                <button class="nav-btn btn-blog" onclick="switchScreen('blog', this)">[ 05_BLOG ]</button>
+                <button class="nav-btn btn-info" onclick="switchScreen('interesting', this)">[ 06_İLGİNÇ_BİLGİLER ]</button>
+                <button class="nav-btn btn-ref" onclick="switchScreen('references', this)">[ 07_REFERANSLAR ]</button>
+                <button id="music-toggle-btn" class="nav-btn btn-music" onclick="toggleMusic()">[ 🔇 SİSTEM SESİ ]</button>
+                
+                <a href="snake.html" target="_blank" style="text-decoration: none;">
+                    <button class="nav-btn" style="border-color: #ff00ff; color: #ff00ff; box-shadow: 0 0 5px #ff00ff;">
+                        [ 08_ARCADE ]
+                    </button>
+                </a>
+            </div>
+        </div>
+
+        <div id="home" class="screen-content active">
+<div class="ascii-art" style="color: var(--border-color);">
+   ___________
+  /           \
+ |  AN TA YU   |
+ |   SYSTEM    |
+  \___________/
+      |   |
+   ___|___|___
+  [===========]
+</div>
+            <p>> SİSTEME GİRİŞ YAPILDI...</p><br>
+            <p>AN TA YU, dijital evrende markanızın statülerini artırmak için kurulmuş kreatif bir prodüksiyon ve yazılım klanıdır. Menüler arasında gezinerek veri çekebilirsiniz.</p>
+        </div>
+
+        <div id="services" class="screen-content">
+            <p>> KULLANILABİLİR YETENEKLER YÜKLENİYOR...</p><br>
+            <ul class="action-list">
+                <li><button class="action-btn" onclick="openModal('modal-video')">> REKLAM_FİLMİ.EXE</button></li>
+                <li><button class="action-btn" onclick="openModal('modal-web')">> WEB_TASARIM.BAT</button></li>
+                <li><button class="action-btn" onclick="openModal('modal-social')">> SOSYAL_MEDYA.SYS</button></li>
+            </ul>
+        </div>
+
+        <div id="inventory" class="screen-content">
+            <p>> ÇEKİM VERİTABANI & DONANIM BİLGİLERİ...</p><br>
+            <ul class="action-list">
+                <li><button class="action-btn" onclick="openModal('modal-fuji')">[ DONANIM ] -> FUJİFİLM BİLGİSİ</button></li>
+                <li><button class="action-btn" onclick="openModal('modal-led')">[ KAYIT ] -> IŞIKLI MASA LOGU</button></li>
+                <li><button class="action-btn" onclick="openModal('modal-roto')">[ YAZILIM ] -> ROTO BRUSH VERİSİ</button></li>
+            </ul>
+        </div>
+
+        <div id="about" class="screen-content">
+<div class="ascii-art" style="color: var(--highlight);">
+       .  * .  . * * .
+     * .    * .   *
+    .    _.._ * .   *
+     * /____\  .    .  *
+      (======)    * .
+    * \____/  .  * .
+     .   ||   .      *
+</div>
+            <p>> KÖKEN VERİSİ ÇÖZÜMLENİYOR...</p><br>
+            <p>1995 yılında intergalaktik bir yolculuğun ardından Dünya'nın yörüngesine girdik. 5 kilogramlık majestik siyah bir Bombay kedisinin kaptanlığında, galaksiler arası estetiği piksellere işlemek için buradayız. Bizler sıradan ajans kodlarını reddeden, ışığı ve algoritmaları büken uzaylılarız.</p>
+            
+            <h2 style="text-align: center; margin-top: 30px; color: var(--border-color); text-shadow: 0 0 8px var(--border-color);">>>> EKİP VERİTABANI <<<</h2>
+
+            <div class="team-card" style="border-color: var(--zeynep-color); box-shadow: inset 0 0 10px rgba(255, 234, 0, 0.1);">
+<div class="ascii-art" style="color: var(--zeynep-color);">
+   ////\\\\
+  | ^    ^ |
+  | [O] [O]|
+  |   __   |
+   \ \__/ /
+  _.-'  '-._
+ / \      / \
+/   |    |   \=-[MIC]
+</div>
+                <h3 style="color: var(--zeynep-color); margin-bottom: 10px; text-shadow: 0 0 8px var(--zeynep-color);">> ZEYNEP_GAZETECİ.EXE</h3>
+                <p><strong>YÖRÜNGE:</strong> Pazarlama ve Sanatsal Her Şey</p><br>
+                <p>Galaksiler arası trendleri takip eder, estetik kodları pazarlama sinyallerine dönüştürür. Kızıl ve sarı renklerin yüksek frekanslı enerjisini tüm tanıtımlarımıza yansıtan vizyoner iletişimcimiz.</p>
+            </div>
+
+            <div class="team-card" style="border-color: var(--kerem-color); box-shadow: inset 0 0 10px rgba(57, 255, 20, 0.1);">
+<div class="ascii-art" style="color: var(--kerem-color);">
+   _.._.._
+  /       \
+ | [O] [O] |
+ |  \___/  |
+  \  ###  /
+  _)-###-(_
+ /   _|_   \
+/|  |   |  |\
+[=KEYBOARD=]
+</div>
+                <h3 style="color: var(--kerem-color); margin-bottom: 10px; text-shadow: 0 0 8px var(--kerem-color);">> KEREM_NERD.BAT</h3>
+                <p><strong>YÖRÜNGE:</strong> Her Şey ve Her Şey</p><br>
+                <p>Algoritmalarımızın ve evrensel çözümlerimizin mimarı. Sakalları arasında kaybolan satır kodlardan sanatsal kurgulara kadar, dijital evrendeki her türlü sorunu çözmek onun doğasına kodlanmış.</p>
+            </div>
+
+            <button class="action-btn" style="width:100%; text-align:center; margin-top: 30px; border-color: var(--alert-color); color: var(--alert-color); background: rgba(255,0,85,0.1); box-shadow: 0 0 15px rgba(255,0,85,0.4);" onclick="openModal('modal-alien')">
+                [ SİNYALİ GÖRÜNTÜLE ]
+            </button>
+        </div>
+
+        <div id="blog" class="screen-content">
+            <div class="blog-post">
+                <h2 style="color: var(--kerem-color); margin-bottom: 10px; line-height: 1.4; text-shadow: 0 0 8px var(--kerem-color);">> GALAKSİ GÜNLÜKLERİ 1 : HER ŞEY İYİ BİR YEMEKLE BAŞLAR</h2>
+                <p style="opacity: 0.7; margin-bottom: 20px;">YAZAR: YANALAKE // TARİH: YILDIZ TARİHİ 2026</p>
+
+<div class="ascii-art" style="color: var(--food-color);">
+    ( ( (
+     ) ) )
+  ........
+  \ MAC & /
+   \CHEESE/
+    `----'
+</div>
+                
+                <h3 style="color: var(--zeynep-color); margin: 20px 0 10px; text-shadow: 0 0 5px var(--zeynep-color);">> BÖLÜM 1: KUSURSUZ PEYNİRLİ MAKARNA PROTOKOLÜ</h3>
+                <p>Evrenin karmaşasından ve piksellerin yorucu gürültüsünden kaçmanın tek yolu, nişasta ve sütün doğru sıcaklıkta kusursuz bir emülsiyonudur. Sıradan tarifleri unutun. İyi bir peynirli makarnanın (Mac & Cheese) sırrı, sosun kıvamındaki fiziksel mükemmelliktir.</p>
+                <br>
+                <p><strong>Adım 1:</strong> Makarnayı (tercihen dirsek) haşlayın, ancak o nişastalı suyu lavaboya dökmek gibi bir amatörlük yapmayın. O haşlama suyunun içindeki serbest nişasta, sosumuzun bağlayıcı dokusudur.</p>
+                <p><strong>Adım 2:</strong> Bir tavada tereyağı ve unu kavurarak "Roux" elde edin. Unun kokusu çıkmalı ama rengi asla dönmemelidir; burada sosun nihai viskozitesini (akışkanlık direncini) ayarlıyoruz.</p>
+                <p><strong>Adım 3:</strong> Soğuk sütü yavaşça ekleyin. Kaynama noktasına gelmeden hemen önce altını kısın. Hedefimiz pürüzsüz bir beşamel dokusu yaratmak.</p>
+                <p><strong>Adım 4:</strong> Ateşten alın ve Çedar (veya Gouda) ekleyin. Peynirin erime noktasına saygı duyun! Eğer altı yanarken peyniri atarsanız, ısı şoku nedeniyle proteinler ayrışır, peynir kesilir ve yağ kusar. Ateş kapalıyken ekleyin ve ayırdığınız o nişastalı makana suyuyla kıvamı mükemmel hale getirin.</p>
+                
+<div class="ascii-art" style="margin-top: 40px; color: var(--highlight);">
+    .--.
+   |o_o |
+   |:_/ |  <-- FREUD
+  //   \ \
+ (|     | )
+ /'\_   _/`\
+ \___)=(___/
+</div>
+
+                <h3 style="color: var(--zeynep-color); margin: 20px 0 10px; text-shadow: 0 0 5px var(--zeynep-color);">> BÖLÜM 2: FREUD VE O KOKUŞMUŞ REKLAMCILAR</h3>
+                <p>Şimdi o mükemmel bağlanmış, nişasta ve peynir rüyasını midenize indirirken durup bir düşünün: Neden bunu bu kadar çok istiyorsunuz? Eğer Sigmund Freud'a sorarsanız, o sıcak ve erimiş peynir muhtemelen çocukluk çağınızdaki anne figürünün güvenli kollarının süt bazlı, sarı renkli bir projeksiyonudur. Evet, Freud her şeyi bir travmaya veya bastırılmış bir arzuya bağlamak konusunda galaksinin tartışmasız en sıkıcı parti konuğuydu.</p>
+                <br>
+                <p>İşin galaktik boyutta trajikomik kısmı ise, 1920'lerde Freud'un kurnaz yeğeni Edward Bernays'in amcasının kitaplarını okuyup şöyle demesiydi: <i>"Amcamın bu cinsel takıntılarını ve bilinçaltı paranoyalarını alıp, insanlara aslında hiç ihtiyaçları olmayan arabaları ve sabunları satmak için kullansam nasıl olur?"</i> Ve boom! Modern halkla ilişkiler ve reklamcılık doğdu.</p>
+                <br>
+                <p>Bizler bugün prodüksiyon setlerinde kameraların arkasında ter döküp, sosyal medya algoritmalarıyla boğuşurken aslında hala Bernays'in o ilk günahını işliyoruz: İnsan primatının beynindeki küçük, parlayan nesnelere olan ilkel zaafını hackliyoruz. Yani bir dahaki sefere parlak bir reklam filmi çektiğinizde, kameranızın lensinden bakan şeyin sadece ışık değil, elinde purosuyla gülümseyen sarkastik bir Viyanalı psikanalist olduğunu hatırlayın.</p>
+                <br>
+                <p style="color: var(--alert-color); text-shadow: 0 0 5px var(--alert-color);">> [ END_OF_LOG ]</p>
+            </div>
+        </div>
+
+        <div id="interesting" class="screen-content">
+            
+            <div class="voyager-panel">
+<div class="ascii-art" style="color: var(--voyager-color);">
+       \  /
+      --[]-- 
+       /  \
+     ( YILDIZLARARASI UZAY )
+</div>
+                <h3 style="color: var(--voyager-color); margin-bottom: 10px; text-shadow: 0 0 8px var(--voyager-color);">> VOYAGER-1 TELEMETRİSİ</h3>
+                <p>İnsanlığın en uzağa giden objesi Voyager-1, şu an Dünya'dan saniyede yaklaşık 17 kilometre hızla uzaklaşıyor.</p>
+                <h2 id="voyager-distance" style="margin-top: 15px; letter-spacing: 2px; color: var(--text-color); text-shadow: 0 0 10px var(--text-color);">HESAPLANIYOR...</h2>
+            </div>
+
+            <h3 style="text-align: center; color: var(--kerem-color); text-shadow: 0 0 8px var(--kerem-color);">> GALAKTİK SAAT SENKRONİZASYONU</h3>
+            <div class="clock-grid">
+                <div class="clock-box"><div class="clock-city">NEW YORK</div><div class="clock-time" id="clock-ny">00:00:00</div></div>
+                <div class="clock-box"><div class="clock-city">LONDRA</div><div class="clock-time" id="clock-lon">00:00:00</div></div>
+                <div class="clock-box"><div class="clock-city">İSTANBUL</div><div class="clock-time" id="clock-ist">00:00:00</div></div>
+                <div class="clock-box"><div class="clock-city">RİYAD</div><div class="clock-time" id="clock-riy">00:00:00</div></div>
+                <div class="clock-box"><div class="clock-city">YENİ DELHİ</div><div class="clock-time" id="clock-del">00:00:00</div></div>
+                <div class="clock-box"><div class="clock-city">PEKİN</div><div class="clock-time" id="clock-bej">00:00:00</div></div>
+                <div class="clock-box"><div class="clock-city">TOKYO</div><div class="clock-time" id="clock-tok">00:00:00</div></div>
+                <div class="clock-box"><div class="clock-city">SİDNEY</div><div class="clock-time" id="clock-syd">00:00:00</div></div>
+            </div>
+
+            <div class="proverb-box">
+                <p style="margin-bottom: 10px;">> RASTGELE KADİM ÇİN ATASÖZÜ YÜKLENDİ:</p>
+                <h3 id="random-proverb-text" style="color: var(--text-color); font-size: 11px;">Yükleniyor...</h3>
+            </div>
+            
+        </div>
+
+        <div id="references" class="screen-content">
+            <p style="color: var(--ref-color); text-shadow: 0 0 5px var(--ref-color);">> HARİCİ PORTFOLYO VERİSİ ÇEKİLİYOR...</p>
+            <p>> BAĞLANTI: <a href="https://erteginyanalak.myportfolio.com/sosyal-medya" target="_blank" style="color: var(--kerem-color); text-decoration: none; border-bottom: 1px dashed var(--kerem-color);">erteginyanalak.myportfolio.com/sosyal-medya</a></p>
+            <br>
+            
+            <div class="blog-post" style="border-color: var(--ref-color); background: rgba(188, 19, 254, 0.05); box-shadow: inset 0 0 10px rgba(188, 19, 254, 0.1);">
+                <h3 style="color: var(--ref-color); margin-bottom: 10px; text-shadow: 0 0 8px var(--ref-color);">> SOSYAL MEDYA VİDEO & FOTOĞRAF PROJELERİ</h3>
+                <p>Sosyal Medya için hazırladığım uzun-kısa videolar, bazı ürün ve organizasyonlara dair fotoğraflar.</p>
+                <br>
+                <p>Aşağıda örnekleri ve bağlantı linkleri bulunan kanallardaki bütün kısa ve uzun videoların kurguları bana aittir. İntro tasarımından, rengine, ses miksajına kadar tüm aşamalar yine benim editoryel çalışmamdır. Aynı zamanda aynı videoların kameralarla çekimi, stüdyo kurulumu, ışık yönetimi ve sahne tasarımı bana aittir.</p>
+                <br>
+                <h4 style="color: var(--zeynep-color); margin-bottom: 10px;">[ ÇEKİLEN YOUTUBE KANALLARI BİLGİSİ ]</h4>
+                <ul class="action-list" style="grid-template-columns: 1fr;">
+                    <li><a href="https://www.youtube.com/@uzm.psikolog.seneryazici" target="_blank" class="action-btn" style="text-align:center;">> UZM. PSİKOLOG ŞENER YAZICI KANALI [ERİŞİM İÇİN TIKLA]</a></li>
+                    <li><a href="https://www.youtube.com/@yatirimuzmanisener" target="_blank" class="action-btn" style="text-align:center;">> YATIRIM UZMANI ŞENER KANALI [ERİŞİM İÇİN TIKLA]</a></li>
+                    <li><a href="https://www.youtube.com/@kazimturkayofficial" target="_blank" class="action-btn" style="text-align:center;">> KAZIM TÜRKAY OFFICIAL [ERİŞİM İÇİN TIKLA]</a></li>
+                </ul>
+            </div>
+
+            <div class="team-card">
+<div class="ascii-art" style="color: var(--border-color);">
+   .-------.
+  /       /|
+ /_______/ |
+ | [ > ] | |
+ |       | /
+ |_______|/
+</div>
+                <h3 style="color: var(--border-color); margin-bottom: 10px; text-shadow: 0 0 8px var(--border-color);">> KENDİ SOSYAL MEDYA HESAPLARIM</h3>
+                <p>Portfolyoda yer alan bu bölüm, tamamı kendi sanatsal bakış açımı ve medya anlayışımı yansıtan videolardan oluşmaktadır.</p>
+            </div>
+            
+            <div class="team-card">
+<div class="ascii-art" style="color: var(--border-color);">
+   _..._
+ .:::::::.
+:::::::::::
+':::::::::'
+  `'"""'`
+   [CAM]
+</div>
+                <h3 style="color: var(--border-color); margin-bottom: 10px; text-shadow: 0 0 8px var(--border-color);">> ORGANİZASYON FOTOĞRAFLARI</h3>
+                <p>Dış bağlantıdaki portfolyoda listelenen tüm saha ve organizasyon çekimleri, etkinliklerin dinamizmini yansıtacak şekilde fotoğraflanmıştır.</p>
+            </div>
+            
+        </div>
+
+        <div class="footer">
+            <span>(C) 2026 AN TA YU CREATIVE YAZILIM</span>
+            <span>İLETİŞİM: YANALAKE@GMAIL.COM</span>
+        </div>
+    </div>
+
+    <div id="modal-video" class="modal-overlay">
+        <div class="modal-box">
+            <button class="modal-close" onclick="closeModal('modal-video')">X</button>
+<div class="ascii-art" style="color: var(--highlight);">
+   .---.
+  /  _  \
+ |  (O)  |---.
+  \_____/===='
+</div>
+            <h2 style="margin-bottom:10px; color:var(--highlight); text-shadow: 0 0 8px var(--highlight);">> REKLAM FİLMİ</h2>
+            <p>Fujifilm'in emsalsiz renk simülasyonlarıyla harmanlanmış sinematik hikaye anlatıcılığı. Dinamik aralık ve doğru ışık matematiği.</p>
+        </div>
+    </div>
+
+    <div id="modal-fuji" class="modal-overlay">
+        <div class="modal-box">
+            <button class="modal-close" onclick="closeModal('modal-fuji')">X</button>
+<div class="ascii-art" style="color: var(--border-color);">
+  .--------.
+ /  ====  /|
+/________/ |
+| FUJI   | |
+|  FILM  | /
+|________|/
+</div>
+            <h2 style="margin-bottom:10px; color:var(--border-color); text-shadow: 0 0 8px var(--border-color);">> FUJİFİLM RENK BİLİMİ</h2>
+            <p>1934'ten bugüne uzanan fotoğrafik miras. Sensörlerin 14-bit okuma hızında eşsiz F-Log profilleri ve efsanevi film simülasyonları kullanarak projelere doğal, sinematografik bir doku katıyoruz.</p>
+        </div>
+    </div>
+
+    <div id="modal-web" class="modal-overlay">
+        <div class="modal-box">
+            <button class="modal-close" onclick="closeModal('modal-web')">X</button>
+<div class="ascii-art" style="color: var(--highlight);">
+ _________________
+|    < / >        |
+|   { UI }        |
+|_________________|
+</div>
+            <h2 style="margin-bottom:10px; color:var(--highlight); text-shadow: 0 0 8px var(--highlight);">> WEB TASARIM</h2>
+            <p>İstatistiksel verilere ve algoritmik doğruluğa dayanan, pikselleri hesaplanmış arayüzler.</p>
+        </div>
+    </div>
+
+    <div id="modal-social" class="modal-overlay">
+        <div class="modal-box">
+            <button class="modal-close" onclick="closeModal('modal-social')">X</button>
+<div class="ascii-art" style="color: var(--highlight);">
+    [#]
+   / | \
+ [@]-+-[*]
+</div>
+            <h2 style="margin-bottom:10px; color:var(--highlight); text-shadow: 0 0 8px var(--highlight);">> SOSYAL MEDYA</h2>
+            <p>Hedef kitleyi merkeze alan, sürekli güncellenen trendlere uygun veri odaklı ağ yönetimi.</p>
+        </div>
+    </div>
+
+    <div id="modal-led" class="modal-overlay">
+        <div class="modal-box">
+            <button class="modal-close" onclick="closeModal('modal-led')">X</button>
+<div class="ascii-art" style="color: var(--border-color);">
+  ___[###]___
+ |   ( O )   |
+ |___________|
+</div>
+            <h2 style="margin-bottom:10px; color:var(--border-color); text-shadow: 0 0 8px var(--border-color);">> LOG: IŞIKLI MASA</h2>
+            <p>LED Işıklı Masa Prodüksiyonu: Işığın yüzeydeki pürüzsüz yayılımı 14-bit örnekleme ile yakalandı. Renk sapmaları sıfıra indirildi.</p>
+        </div>
+    </div>
+
+    <div id="modal-roto" class="modal-overlay">
+        <div class="modal-box">
+            <button class="modal-close" onclick="closeModal('modal-roto')">X</button>
+<div class="ascii-art" style="color: var(--border-color);">
+   \ /
+    X 
+   / \
+ --===✂
+</div>
+            <h2 style="margin-bottom:10px; color:var(--border-color); text-shadow: 0 0 8px var(--border-color);">> LOG: AFTER EFFECTS</h2>
+            <p>Roto Brush ile arka plan ayrıştırması. Kare kare hesaplanmış kusursuz post-prodüksiyon maskeleme işlemi.</p>
+        </div>
+    </div>
+
+    <div id="modal-alien" class="modal-overlay">
+        <div class="modal-box">
+            <button class="modal-close" onclick="closeModal('modal-alien')">X</button>
+<div class="ascii-art" style="color: var(--alert-color);">
+       /\
+      /  \
+     /_  _\
+    | (  ) |
+    |  \/  |
+    |______|
+</div>
+            <h2 style="margin-bottom:10px; color:var(--alert-color); text-shadow: 0 0 8px var(--alert-color);">> BAĞLANTI KURULDU</h2>
+            <p>Bizimle iletişimde kal. Galaksi frekansımız: yanalake@gmail.com</p>
+        </div>
+    </div>
+
+    <script src="https://www.youtube.com/iframe_api"></script>
+    <script>
+        // -------------------------------------
+        // MÜZİK OYNATICI (YOUTUBE API) LOGIC
+        // -------------------------------------
+        let player;
+        let isMusicPlaying = false;
+
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('youtube-player', {
+                height: '0',
+                width: '0',
+                videoId: '4xDzrIxqYkI', // Lofi Girl Synthwave Radyo (Telifsiz Yayın)
+                playerVars: {
+                    'autoplay': 0,
+                    'controls': 0,
+                    'disablekb': 1,
+                    'loop': 1,
+                    'playlist': '4xDzrIxqYkI'
+                }
+            });
+        }
+
+        function toggleMusic() {
+            const btn = document.getElementById('music-toggle-btn');
+            if (isMusicPlaying) {
+                player.pauseVideo();
+                btn.innerText = "[ 🔇 SİSTEM SESİ ]";
+                btn.classList.remove('active');
+                isMusicPlaying = false;
+            } else {
+                player.playVideo();
+                btn.innerText = "[ 🔊 MÜZİK ÇALIYOR ]";
+                btn.classList.add('active');
+                isMusicPlaying = true;
+            }
+        }
+
+        // -------------------------------------
+        // EKRAN DEĞİŞTİRİCİ
+        // -------------------------------------
+        function switchScreen(screenId, btnElement) {
+            document.querySelectorAll('.screen-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            btnElement.classList.add('active');
+
+            if(screenId === 'interesting') {
+                generateProverb();
+            }
+        }
+
+        // MODAL FONKSİYONLARI
+        function openModal(modalId) { document.getElementById(modalId).style.display = 'flex'; }
+        function closeModal(modalId) { document.getElementById(modalId).style.display = 'none'; }
+        window.onclick = function(event) { if (event.target.classList.contains('modal-overlay')) event.target.style.display = "none"; }
+
+        // 1. DÜNYA SAATLERİ
+        function updateClocks() {
+            const options = { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false };
+            const timezones = {
+                'clock-ny': 'America/New_York',
+                'clock-lon': 'Europe/London',
+                'clock-ist': 'Europe/Istanbul',
+                'clock-riy': 'Asia/Riyadh',
+                'clock-del': 'Asia/Kolkata',
+                'clock-bej': 'Asia/Shanghai',
+                'clock-tok': 'Asia/Tokyo',
+                'clock-syd': 'Australia/Sydney'
+            };
+
+            for (const [id, tz] of Object.entries(timezones)) {
+                let timeString = new Date().toLocaleTimeString('tr-TR', { ...options, timeZone: tz });
+                document.getElementById(id).innerText = timeString;
+            }
+        }
+        setInterval(updateClocks, 1000);
+        updateClocks(); 
+
+        // 2. VOYAGER-1 MESAFE SİMÜLATÖRÜ
+        const baseDistance = 24350000000; 
+        const baseDate = new Date('2024-01-01T00:00:00Z').getTime(); 
+        
+        function updateVoyager() {
+            const now = new Date().getTime();
+            const elapsedSeconds = (now - baseDate) / 1000;
+            const currentDistance = baseDistance + (elapsedSeconds * 17);
+            
+            document.getElementById('voyager-distance').innerText = 
+                Math.floor(currentDistance).toLocaleString('tr-TR') + " KM";
+        }
+        setInterval(updateVoyager, 100); 
+
+        // 3. ÇİN ATASÖZÜ DİZİSİ
+        const proverbs = [
+            "Gül sunan bir elde daima bir miktar gül kokusu kalır.",
+            "Bir saatlik mutluluk istiyorsan şekerleme yap, ömür boyu mutluluk istiyorsan sevdiğin işi yap.",
+            "Dağları yerinden oynatan kişi, işe küçük taşları taşıyarak başlayandır.",
+            "Düşmek suç değildir, düşüp kalmak suçtur.",
+            "Karanlığa küfredeceğine bir mum yak.",
+            "Eğer bir yıl sonrasını düşünüyorsan tohum ek, on yıl sonrasını düşünüyorsan ağaç dik, yüz yıl sonrasını düşünüyorsan insan yetiştir.",
+            "En iyi zaman ağaç dikmek için yirmi yıl önceydi. İkinci en iyi zaman ise şimdidir.",
+            "Sular yükselince gemiler de yükselir.",
+            "Başarısızlık, daha zekice başlama fırsatından başka bir şey değildir.",
+            "Görünmez ipliklerle birbirine bağlı olanlar, ne kadar uzak olurlarsa olsunlar eninde sonunda karşılaşırlar.",
+            "Duyduğumu unuturum, gördüğümü hatırlarım, yaptığımı anlarım.",
+            "Öfkenin ateşiyle yanan, kendi kendini kül eder.",
+            "Yavaş gitmekten korkma, yerinde durmaktan kork.",
+            "Soran kişi beş dakikalığına aptal görünür, sormayan kişi ömür boyu aptal kalır.",
+            "Bir elin nesi var, iki elin sesi var.", 
+            "Kuşlar endişelerini başının üzerinde uçurabilir ama saçına yuva yapmalarına izin verme.",
+            "Sabır, acı bir bitkidir ama meyvesi çok tatlıdır.",
+            "Küçük bir delik, büyük bir gemiyi batırabilir.",
+            "Büyük şüpheler büyük bilgeliği, küçük şüpheler küçük bilgeliği doğurur.",
+            "Bin millik bir yolculuk bile tek bir adımla başlar.",
+            "Bir şeyi gerçekten yapmak isteyen bir yol bulur; istemeyen mazeret bulur.",
+            "Kendi aklını eğitemeyen, dünyayı eğitemez.",
+            "Başkalarını bilen kimse bilgili, kendini bilen kimse bilgedir.",
+            "Akıllı adam kendi hatalarından öğrenir, bilge adam başkalarının hatalarından.",
+            "Altın ateşte, insan zorlukta sınanır.",
+            "Ağaç ne kadar yüksek olursa olsun, yaprakları yine de köklerine düşer.",
+            "Sessizlik, asla ihanet etmeyen gerçek bir dosttur.",
+            "İyi bir kitap, iyi bir dost gibidir.",
+            "Gülen bir yüz, en iyi karşılama mektubudur.",
+            "Rüzgarın yönünü değiştiremezsin ama yelkenlerini ayarlayabilirsin.",
+            "Konuşmadan önce sözlerinin sessizlikten daha değerli olduğundan emin ol.",
+            "Öğrenmek akıntıya karşı kürek çekmek gibidir; durduğunuz an geriye gidersiniz.",
+            "Suları bulandıran, balıkları da o tutar.",
+            "Açılan her kapı, arkasında yeni bir dünya saklar.",
+            "Fırtına ne kadar şiddetli olursa olsun, martı yine de uçar.",
+            "Gökyüzünde iki güneş olmaz.",
+            "Bir kitap okumak, bir dünya keşfetmektir.",
+            "Fazla tevazu, kibirden gelir.",
+            "Ustanın sana kapıyı göstermesi gerekir, içeri girmek senin işindir.",
+            "Düşmanı affetmek, intikam almaktan daha büyük bir zaferdir.",
+            "Yol ne kadar uzun olursa olsun, adımlarını birbiri ardına atmaya devam et.",
+            "Eğer doğruyu söylüyorsan, hiçbir şeyi hatırlamak zorunda kalmazsın.",
+            "Derin sular sessiz akar.",
+            "Geçmişin arabasıyla geleceğe gidemezsin.",
+            "Kötü bir usta, her zaman aletlerini suçlar.",
+            "Bir insanın gerçek karakteri, sarhoşken ortaya çıkar.",
+            "Balık tutmayı öğretmek, balık vermekten daha iyidir.",
+            "Sabırlı adam, öfkeli adamı her zaman yener.",
+            "Dün bir rüya, yarın bir vizyondur; bugünü iyi yaşamak dünü mutlu, yarını umutlu kılar.",
+            "Güneşin doğuşunu izleyen, karanlığı unutur."
+        ];
+
+        function generateProverb() {
+            const randomIndex = Math.floor(Math.random() * proverbs.length);
+            document.getElementById('random-proverb-text').innerText = '"' + proverbs[randomIndex] + '"';
+        }
+        
+    </script>
+</body>
+</html>
